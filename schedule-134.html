@@ -5,74 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Расписание 134</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family:-apple-system,'Segoe UI',Roboto,sans-serif; background:#0f172a; color:#e2e8f0; min-height:100vh; padding-bottom:18px; }
-  header { padding:14px 16px 10px; background:linear-gradient(135deg,#1e3a8a,#0f172a); position:sticky; top:0; z-index:10; }
-  .title { font-size:20px; font-weight:700; }
-  .subtitle { font-size:12px; color:#94a3b8; margin-top:2px; }
-  .auto { font-size:11px; color:#6ee7b7; margin-top:6px; display:flex; align-items:center; gap:6px; }
-  .dot { width:8px; height:8px; border-radius:50%; background:#6ee7b7; display:inline-block; }
-  main { padding:12px; }
-  .dayblock { margin-bottom:16px; }
-  .dayhead { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
-  .dayname { font-size:16px; font-weight:700; color:#38bdf8; }
-  .daydate { font-size:13px; color:#94a3b8; }
-  .pairrow {
-    display:flex; align-items:center; gap:10px; background:#1e293b; border-radius:10px;
-    padding:10px 12px; margin-bottom:6px; border-left:4px solid #334155; min-height:44px;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { font-family: -apple-system,'Segoe UI',Roboto,sans-serif; background:#0f172a; color:#e2e8f0;
+    font-size:13px; overflow:hidden; }
+  .wrap { padding:8px 8px 10px; }
+  .title { font-size:15px; font-weight:800; color:#fff; }
+  .sub { font-size:10px; color:#7a8aa0; }
+  table { width:100%; border-collapse:collapse; margin-top:6px; table-layout:fixed; }
+  .hd td { font-weight:800; font-size:14px; padding:2px 4px; }
+  .hd .c-today { color:#38bdf8; text-align:center; }
+  .hd .c-tom { color:#94a3b8; text-align:center; }
+  .hd .c-time { color:#38bdf8; }
+  .hdate { display:block; font-size:9px; font-weight:500; color:#64748b; margin-top:1px; }
+  tr.pair td {
+    border-top:1px solid #1e293b; padding:3px 4px; vertical-align:middle;
   }
-  .pairrow.has { border-left-color:#38bdf8; }
-  .pnum { width:26px; font-size:12px; font-weight:700; color:#38bdf8; flex-shrink:0; text-align:center; }
-  .ptime { width:96px; font-size:12px; color:#94a3b8; flex-shrink:0; }
-  .pbody { flex:1; }
-  .psubj { font-size:15px; font-weight:600; line-height:1.25; }
-  .pteach { font-size:12px; color:#cbd5e1; margin-top:2px; }
-  .pairrow.empty .psubj { color:#64748b; font-weight:500; }
-  .dash { color:#64748b; }
-  .meta { text-align:center; font-size:11px; color:#64748b; margin-top:10px; padding:0 12px; }
-  .error-box { background:#7f1d1d; color:#fecaca; border-radius:10px; padding:12px; font-size:13px; margin-bottom:12px; }
-  #loading { text-align:center; color:#94a3b8; padding:40px 0; }
+  td.c-pair { width:20px; text-align:center; color:#38bdf8; font-weight:700; font-size:12px; }
+  td.c-time { width:74px; text-align:left; color:#8a9bb0; font-size:11px; white-space:nowrap; }
+  td.c-today, td.c-tom { width:auto; text-align:center; font-size:12.5px; font-weight:600; color:#f1f5f9; line-height:1.2; }
+  td.c-today { border-left:1px solid #1e293b; }
+  td.c-tom { border-left:1px solid #1e293b; }
+  td .tech { display:block; font-size:9.5px; font-weight:400; color:#94a3b8; margin-top:1px; }
+  td .dash { color:#475569; font-weight:500; }
+  .fill { border-left:6px solid #2563eb; }
+  .empty .fill { border-left-color:transparent; }
+  .prow-fill { height:1px; }
+  .meta { text-align:center; font-size:9px; color:#475569; margin-top:6px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="title">Расписание · группа 134</div>
-  <div class="subtitle">ГБПОУ «СТКИ»</div>
-  <div class="auto"><span class="dot"></span>авто-обновление каждые 5 мин</div>
-</header>
-<main id="content"><div id="loading">Загрузка расписания…</div></main>
-<div class="meta" id="meta"></div>
+<div class="wrap">
+  <div class="title">Группа 134</div>
+  <div class="sub">ГБПОУ «СТКИ» · авто-обновление</div>
+  <div id="content"></div>
+  <div class="meta">данные из таблицы · обновляется каждые 5 мин</div>
+</div>
 
 <script>
 (function(){
   var SHEET_ID='1R0ogxRggcyKhc8HOHKYZwy0hffnrDib1nWC7NWaIHgw';
   var GID='2137876362';
-  var HEADER='134';
   var CSV_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid='+GID;
   var REFRESH_MS=5*60*1000;
-  var CACHE_KEY='sched134_cache_v2';
+  var CACHE_KEY='sched134_cache_v4';
 
-  var GROUP_COL=-1;
-  var weeks=[];
+  var GROUP_COL=-1, weeks=[];
   var DAYS=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
-  var DAYSFULL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-  // время 6 пар (I-VI) — стандартное для СТКИ; если в таблице другое, берём из неё
-  var DEF_TIME={'I':'8:30 - 9:15','II':'10:15 - 11:00','III':'12:10 - 12:55',
-                'IV':'13:55 - 14:40','V':'15:40 - 16:25','VI':'17:25 - 18:10'};
+  var DAYSFULL=['вс','пн','вт','ср','чт','пт','сб'];
+  var MONTHS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+  var DEF_TIME={'I':'8:30-9:15','II':'10:15-11:00','III':'12:10-12:55','IV':'13:55-14:40','V':'15:40-16:25','VI':'17:25-18:10'};
   var PAIR_ORDER=['I','II','III','IV','V','VI'];
 
-  function parseCSV(t){
-    var rows=[],row=[],cur='',i=0,inQ=false;
+  function parseCSV(t){var rows=[],row=[],cur='',i=0,inQ=false;
     while(i<t.length){var c=t[i];
       if(inQ){if(c==='"'){if(t[i+1]==='"'){cur+='"';i+=2;continue;}inQ=false;i++;continue;}cur+=c;i++;continue;}
       if(c==='"'){inQ=true;i++;continue;}
       if(c===','){row.push(cur);cur='';i++;continue;}
       if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);cur='';rows.push(row);row=[];i++;continue;}
-      cur+=c;i++;
-    }
+      cur+=c;i++;}
     if(cur!==''||row.length){row.push(cur);rows.push(row);}
-    return rows;
-  }
+    return rows;}
   function clean(s){if(s===null||s===undefined)return'';return String(s).replace(/\s+/g,' ').trim();}
   function normDay(s){s=clean(s).toLowerCase();
     if(s.startsWith('пн'))return'ПН';if(s.startsWith('вт'))return'ВТ';if(s.startsWith('ср'))return'СР';
@@ -80,159 +73,78 @@
     return null;}
   var PAIR_PAT=/^[IVX]+$/i;
   function isPair(s){return PAIR_PAT.test(clean(s));}
-
   function findGroupCol(rows){
     for(var r=1;r<rows.length;r++){var vals=rows[r];var h111=false,h134=false;
       for(var c=0;c<vals.length&&c<60;c++){var v=clean(vals[c]);if(v==='111'&&c>3)h111=true;if(v==='134')h134=true;}
-      if(h111&&h134){for(var c2=0;c2<vals.length;c2++)if(clean(vals[c2])==='134')return c2;}
-    }
-    return -1;
-  }
-
-  // недели -> массив недель, каждая: days:{ПН:{I:{subj,teacher,time},...}}
+      if(h111&&h134){for(var c2=0;c2<vals.length;c2++)if(clean(vals[c2])==='134')return c2;}}
+    return -1;}
   function parseData(rows){
     var out=[],cur=null,curDay=null,pend=null;
-    var weekMap={ // переиспользуем объект дней для текущей недели
-    };
     for(var i=8;i<rows.length;i++){
       var r=rows[i];var c0=clean(r[0]),c1=clean(r[1]),c2=clean(r[2]),c3=clean(r[3]);
       if(c1==='Дежурные группы /преподаватели'||c0==='Дежурные группы'||/дежурн/i.test(c0)){
-        if(cur){cur.weekDays=weekMap;out.push(cur);}
-        cur={days:{}};weekMap={};curDay=null;pend=null;continue;
-      }
+        if(cur)out.push(cur);cur={days:{}};curDay=null;pend=null;continue;}
       if(!cur)continue;
       if(c1==='1 смена'||c1==='2 смена')continue;
-      var d=normDay(c0);
-      if(d)curDay=d;
-      var subjectRow=isPair(c2)&&c3!=='';
-      if(subjectRow&&curDay){
+      var d=normDay(c0);if(d)curDay=d;
+      if(isPair(c2)&&c3!==''&&curDay){
         var pair=c2.toUpperCase();
         if(!cur.days[curDay])cur.days[curDay]={};
-        if(!cur.days[curDay][pair])cur.days[curDay][pair]={subj:null,teacher:'',time:c3||DEF_TIME[pair]};
+        if(!cur.days[curDay][pair])cur.days[curDay][pair]={subj:null,teacher:'',time:DEF_TIME[pair]};
         cur.days[curDay][pair].subj=clean(r[GROUP_COL])||null;
-        cur.days[curDay][pair].time=c3||DEF_TIME[pair];
-        pend={day:curDay,pair:pair};
-        continue;
-      }
-      // преподавательская строка (col3 содержит время след. пары или пусто)
+        if(c3)cur.days[curDay][pair].time=c3.trim().replace(/\s*-\s*/g,'-');
+        pend={day:curDay,pair:pair};continue;}
       if(pend&&!isPair(c2)&&c1!==''){
-        var tt=clean(r[GROUP_COL]);
-        if(tt)cur.days[pend.day][pend.pair].teacher=tt;
-        pend=null;continue;
-      }
-      // окно: предмет null, следующая строка преподаватель
+        var tt=clean(r[GROUP_COL]);if(tt)cur.days[pend.day][pend.pair].teacher=tt;pend=null;continue;}
       if(pend&&cur.days[pend.day][pend.pair].subj===null){
-        var t2=clean(r[GROUP_COL]);
-        cur.days[pend.day][pend.pair].teacher=t2;
-        pend=null;continue;
-      }
-      pend=null;
-    }
-    if(cur){cur.weekDays=weekMap;out.push(cur);}
-    return out;
-  }
-
-  function dayOfWeek(d){
-    var j=d.getDay(); // 0=вс
-    return DAYS[j]; // ВС..СБ
-  }
-  function fmtDate(d){
-    var m=d.getDate();
-    var months=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-    return m+' '+months[d.getMonth()];
-  }
-  function isWeekend(dName){return dName==='СБ'||dName==='ВС';}
+        var t2=clean(r[GROUP_COL]);cur.days[pend.day][pend.pair].teacher=t2;pend=null;continue;}
+      pend=null;}
+    if(cur)out.push(cur);
+    return out;}
+  function fmt(d){var now=new Date();var isTod=(d.getDate()===now.getDate()&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear());
+    return (isTod?'Сегодня':'Завтра')+' '+DAYSFULL[d.getDay()].toUpperCase()+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' ';}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
   function render(){
-    var content=document.getElementById('content');
-    if(!weeks.length){
-      content.innerHTML='<div class="error-box">Нет данных расписания.</div>';
-      return;
-    }
-    var now=new Date();
-    var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    var days=[];
-    days.push({date:today,kind:'today',dName:dayOfWeek(today),full:DAYSFULL[today.getDay()]});
+    var c=document.getElementById('content');
+    if(!weeks.length){c.innerHTML='<div class="meta">Нет данных</div>';return;}
+    var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     var tm=new Date(today);tm.setDate(tm.getDate()+1);
-    days.push({date:tm,kind:'tomorrow',dName:dayOfWeek(tm),full:DAYSFULL[tm.getDay()]});
-
-    // берём самый свежий (последний) недельный блок
     var week=weeks[weeks.length-1];
-    var html='';
-    var anyData=false;
-    for(var di=0;di<days.length;di++){
-      var day=days[di];
-      var dayData=week.days[day.dName]||{};
-      var has=Object.keys(dayData).some(function(p){return dayData[p]&&dayData[p].subj;});
-      if(has)anyData=true;
-      var label=day.kind==='today'?'Сегодня':'Завтра';
-      html+='<div class="dayblock">';
-      html+='<div class="dayhead"><span class="dayname">'+label+' <span style="font-weight:600;color:#e2e8f0">'+day.dName+'</span></span><span class="daydate">'+day.full+' · '+fmtDate(day.date)+'</span></div>';
-      var printed=0;
-      for(var pi=0;pi<PAIR_ORDER.length;pi++){
-        var p=PAIR_ORDER[pi];
-        var dl=dayData[p];
-        var subj=dl?dl.subj:null;
-        var teacher=dl?dl.teacher:'';
-        var time=dl&&dl.time?dl.time:DEF_TIME[p];
-        html+='<div class="pairrow'+(subj?' has':' empty')+'">';
-        html+='<div class="pnum">'+p+'</div>';
-        html+='<div class="ptime">'+time+'</div>';
-        html+='<div class="pbody">';
-        if(subj){html+='<div class="psubj">'+esc(subj)+'</div>';if(teacher)html+='<div class="pteach">· '+esc(teacher)+'</div>';}
-        else{html+='<div class="psubj dash">–</div>';}
-        html+='</div></div>';
-        printed++;
-      }
-      html+='</div>';
-      if(printed<PAIR_ORDER.length)html+='<div class="error-box">Не все пары загружены</div>';
+    var tData=week.days[DAYS[today.getDay()]]||{};
+    var mData=week.days[DAYS[tm.getDay()]]||{};
+    var html='<table>';
+    html+='<tr class="hd"><td class="c-pair"></td><td class="c-time">'+
+      '<div class="hd c-today">Сегодня</div></td><td class="c-today">'+DAYS[today.getDay()]+'<span class="hdate">'+today.getDate()+' '+MONTHS[today.getMonth()]+'</span></td>'+
+      '<td class="c-tom">'+DAYS[tm.getDay()]+'<span class="hdate">'+tm.getDate()+' '+MONTHS[tm.getMonth()]+'</span></td></tr>';
+    for(var pi=0;pi<PAIR_ORDER.length;pi++){
+      var p=PAIR_ORDER[pi],a=tData[p],b=mData[p];
+      var at=(a&&a.time)?a.time:DEF_TIME[p];
+      var asub=(a&&a.subj)?a.subj:null,ateach=(a&&a.teacher)?a.teacher:'';
+      var bsub=(b&&b.subj)?b.subj:null,btech=(b&&b.teacher)?b.teacher:'';
+      html+='<tr class="pair'+(asub?' fill':' empty')+'">';
+      html+='<td class="c-pair">'+p+'</td>';
+      html+='<td class="c-time">'+esc(at)+'</td>';
+      html+='<td class="c-today">'+(asub?'<span class="fill">'+esc(asub)+(ateach?'<span class="tech">'+esc(ateach)+'</span>':'')+'</span>':'<span class="dash">–</span>')+'</td>';
+      html+='<td class="c-tom">'+(bsub?'<span>'+esc(bsub)+(btech?'<span class="tech">'+esc(btech)+'</span>':'')+'</span>':'<span class="dash">–</span>')+'</td>';
+      html+='</tr>';
     }
-    content.innerHTML=html;
-    var autoNote=isWeekend(today)||isWeekend(days[1].dName)?' · учтены выходные':'';
-    document.getElementById('meta').textContent=
-      'Группа 134 · '+week.label+' · свежий недельный блок · авто-обновление 5 мин';
-    document.getElementById('meta').textContent=
-      'Группа 134 · показано Сегодня и Завтра · данные из таблицы · обновление каждые 5 мин';
+    html+='</table>';
+    c.innerHTML=html;
   }
-
-  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-
   function cacheSet(t){try{localStorage.setItem(CACHE_KEY,t);}catch(e){}}
   function cacheGet(){try{return localStorage.getItem(CACHE_KEY);}catch(e){return null;}}
-
-  function apply(text){
-    var rows=parseCSV(text);
-    GROUP_COL=findGroupCol(rows);
-    if(GROUP_COL<0)throw new Error('Столбец группы 134 не найден');
-    weeks=parseData(rows);
-    if(!weeks.length)throw new Error('Недели не разобраны');
-    weeks.forEach(function(w,i){w.label='Неделя '+(i+1);});
-  }
-
-  function update(){
-    fetch(CSV_URL,{mode:'cors'}).then(function(r){
-      if(!r.ok)throw new Error('HTTP '+r.status);return r.text();
-    }).then(function(text){
-      cacheSet(text);
-      apply(text);
-      render();
-    }).catch(function(err){
-      var cached=cacheGet();
-      if(cached){try{apply(cached);render();
-        var ec=document.createElement('div');
-        ec.className='error-box';
-        ec.textContent='Сеть недоступна — показан сохранённый вариант';
-        document.getElementById('content').insertBefore(ec,document.getElementById('content').firstChild);
-      }catch(e2){
-        document.getElementById('content').innerHTML='<div class="error-box">Ошибка загрузки: '+esc(err.message)+'</div>';
-      }}
-      else{document.getElementById('content').innerHTML='<div class="error-box">Не удалось загрузить: '+esc(err.message)+'</div>';}
-    });
-  }
-
-  document.getElementById('content').innerHTML='<div id="loading">Загрузка расписания…</div>';
-  update();
-  setInterval(update,REFRESH_MS);
+  function apply(text){var rows=parseCSV(text);GROUP_COL=findGroupCol(rows);if(GROUP_COL<0)throw new Error('col');
+    weeks=parseData(rows);if(!weeks.length)throw new Error('weeks');}
+  (function init(){
+    var cached=cacheGet();if(cached){try{apply(cached);render();}catch(e){}}
+    fetch(CSV_URL,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('http');return r.text();})
+      .then(function(text){cacheSet(text);try{apply(text);render();}catch(e){}}).catch(function(){});
+    setInterval(function(){
+      fetch(CSV_URL,{mode:'cors'}).then(function(r){return r.ok?r.text():Promise.reject();})
+        .then(function(text){cacheSet(text);try{apply(text);render();}catch(e){}}).catch(function(){});
+    },REFRESH_MS);
+  })();
 })();
 </script>
 </body>
